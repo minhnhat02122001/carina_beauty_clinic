@@ -103,12 +103,12 @@ export function IntroClip({
           // itself. enablejsapi is what lets the player report that it did.
           src={`https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&rel=0&enablejsapi=1`}
           title={playLabel}
-          // `fullscreen` has to be in the allow list, not just the allowFullScreen
-          // attribute: once an explicit allow list is present Safari builds the
-          // permission from it alone and drops the legacy attribute, so the player
-          // sees fullscreen as denied and hides its fullscreen button.
+          // `fullscreen` has to be in the allow list: once an explicit allow list is
+          // present Safari builds the permission from it alone and ignores the legacy
+          // allowFullScreen attribute, so without it the player hides its fullscreen
+          // button. The legacy attribute is left off because Chrome warns that the
+          // allow list overrides it.
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
           className="absolute inset-0 size-full"
         />
       )}

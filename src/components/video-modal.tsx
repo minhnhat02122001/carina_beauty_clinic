@@ -49,8 +49,8 @@ export function VideoModal({
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${embedId}?autoplay=1&playsinline=1`}
             title={title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
+            // fullscreen lives in the allow list, not the allowFullScreen attribute: see intro-clip.tsx.
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
             className="absolute inset-0 size-full"
           />
         </div>
