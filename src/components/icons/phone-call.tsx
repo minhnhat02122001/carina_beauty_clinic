@@ -55,10 +55,19 @@ const PhoneCallIcon = forwardRef<PhoneCallIconHandle, PhoneCallIconProps>(
     const svgControls = useAnimation();
     const pathControls = useAnimation();
     const isControlledRef = useRef(false);
+    const mountedRef = useRef(false);
+
+    useEffect(() => {
+      mountedRef.current = true;
+      return () => {
+        mountedRef.current = false;
+      };
+    }, []);
 
     const runPathIntro = useCallback(async () => {
       await pathControls.start("fadeOut");
-      pathControls.start("fadeIn");
+      // A language switch remounts the layout mid-animation, and starting a control after unmount throws.
+      if (mountedRef.current) pathControls.start("fadeIn");
     }, [pathControls]);
 
     useImperativeHandle(ref, () => {
