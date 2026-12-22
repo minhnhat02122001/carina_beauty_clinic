@@ -159,8 +159,22 @@ export const doctor = defineType({
       initialValue: 0,
       validation: (Rule) => Rule.required(),
     }),
+    defineField({
+      name: "hidden",
+      title: "Ẩn khỏi website",
+      description:
+        'Bật để gỡ bác sĩ khỏi website mà vẫn giữ dữ liệu: ẩn khỏi danh sách bác sĩ, mục "Tư vấn chuyên môn bởi" của các dịch vụ và sitemap; link hồ sơ cũ sẽ chuyển về trang Đội Ngũ Bác Sĩ. Tắt để hiện lại.',
+      type: "boolean",
+      group: "metadata",
+      initialValue: false,
+    }),
   ],
   preview: {
-    select: { title: "name", subtitle: "title", media: "images.0" },
+    select: { title: "name", subtitle: "title", media: "images.0", hidden: "hidden" },
+    prepare: ({ title, subtitle, media, hidden }) => ({
+      title,
+      subtitle: hidden ? `Đã ẩn · ${subtitle ?? ""}` : subtitle,
+      media,
+    }),
   },
 });

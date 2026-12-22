@@ -12,12 +12,20 @@ export function DoctorTeam({ doctors }: { doctors: DoctorItem[] }) {
 
   if (doctors.length === 0) return null;
 
+  // Fewer doctors than the design's four per row widen to fill it instead of leaving an empty slot.
+  const perRowLg = Math.min(4, doctors.length);
+
   return (
     <section className="bg-white px-4 py-8 sm:px-6 md:px-10 lg:px-28 lg:py-12">
       <div className="mx-auto flex max-w-[1216px] flex-col items-center gap-8">
         <h2 className="text-2xl font-medium text-[var(--color-accent)] lg:text-5xl">{t("heading")}</h2>
 
-        <Carousel prevLabel={t("scrollPrev")} nextLabel={t("scrollNext")} itemsPerView={{ base: 2, lg: 4 }} hoverShadow>
+        <Carousel
+          prevLabel={t("scrollPrev")}
+          nextLabel={t("scrollNext")}
+          itemsPerView={{ base: 2, lg: perRowLg }}
+          hoverShadow
+        >
           {doctors.map((doctor) => (
             <Link
               key={doctor.id}
@@ -30,7 +38,7 @@ export function DoctorTeam({ doctors }: { doctors: DoctorItem[] }) {
                   alt={doctor.name}
                   fill
                   className="object-cover object-top transition-transform duration-300 group-hover:scale-110"
-                  sizes="(min-width: 1024px) 295px, 220px"
+                  sizes={`(min-width: 1024px) ${Math.ceil(1216 / perRowLg)}px, 220px`}
                 />
               </div>
               <p className="text-center text-base font-semibold text-[var(--color-accent)] transition-colors group-hover:text-[var(--color-gold)]">

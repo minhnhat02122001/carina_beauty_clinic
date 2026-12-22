@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import { Link } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import { getDoctorBySlug } from "@/sanity/lib/doctors";
 import { DoctorDetailView } from "@/components/doctors/doctor-detail";
 import type { Metadata } from "next";
@@ -16,7 +16,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const doctor = await getDoctorBySlug(slug, locale);
-  if (!doctor) return {};
+  if (!doctor || doctor.hidden) return {};
 
   return {
     title: doctor.name,
@@ -34,6 +34,9 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ l
   const [t, doctor] = await Promise.all([getTranslations("DoctorDetail"), getDoctorBySlug(slug, locale)]);
 
   if (!doctor) notFound();
+  // Temporary, not permanent: un-hiding the doctor in Studio must bring the profile back for everyone.
+  // next/navigation's redirect because next-intl's doesn't take a #hash; getPathname keeps the locale's slug.
+  if (doctor.hidden) redirect(`${getPathname({ locale, href: "/about" })}#doctors`);
 
   return (
     <div>

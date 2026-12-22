@@ -143,7 +143,7 @@ const TREATMENT_BY_SLUG_QUERY = `*[_type == "treatment" && slug.current == $slug
   "sections": ${LOCALIZED_TREATMENT_SECTIONS},
   "faqs": ${LOCALIZED_FAQS},
   ${SEO_PROJECTION},
-  "reviewedByDoctors": reviewedByDoctors[]->{
+  "reviewedByDoctors": reviewedByDoctors[@->hidden != true]->{
     name,
     "title": ${LOCALIZED_DOCTOR_TITLE},
     "slug": slug.current,

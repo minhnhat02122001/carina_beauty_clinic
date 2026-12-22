@@ -52,7 +52,9 @@ function ReviewerBadge({
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-[var(--color-background-alt)] p-4">
       <p className="text-xs font-bold tracking-wide text-[var(--color-muted)] uppercase">{reviewedByLabel}</p>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-center lg:gap-4">
+      {/* justify-between, not center: the row starts under the left-aligned label and spans the box
+          whatever the reviewer count (centering left wide empty margins once a doctor was hidden). */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
         {doctors.map((doctor) => (
           <ReviewerRow key={doctor.slug ?? doctor.name} doctor={doctor} />
         ))}
