@@ -72,7 +72,7 @@ export function CustomerExperience({
       >
         <h2 className="text-center text-2xl text-[var(--color-accent)] lg:text-5xl">{t("heading")}</h2>
 
-        <div className="flex w-full [scrollbar-width:none] items-start gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden">
+        <div className="flex w-full [scrollbar-width:none] items-start gap-2 overflow-x-auto pointer-fine:flex-wrap [&::-webkit-scrollbar]:hidden">
           {visibleCategories.map(({ settingsKey }) => (
             <Chip
               key={settingsKey}

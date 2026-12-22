@@ -16,7 +16,7 @@ const SLUG_PROJECTION = `{ "slug": slug.current, "updatedAt": _updatedAt }`;
 // A treatment's categories live on the navigationSettings singleton, not on the treatment itself.
 const SITEMAP_QUERY = `{
   "posts": *[_type == "post" && defined(slug.current) && !defined(seoRobots)]{ category, "slug": slug.current, "updatedAt": _updatedAt },
-  "doctors": *[_type == "doctor" && defined(slug.current)]${SLUG_PROJECTION},
+  "doctors": *[_type == "doctor" && defined(slug.current) && hidden != true]${SLUG_PROJECTION},
   "nav": *[_type == "navigationSettings"][0]{
     ${TREATMENT_CATEGORIES.map(({ settingsKey }) => `"${settingsKey}": ${settingsKey}.subgroups[].treatments[]->{ "slug": slug.current, "updatedAt": _updatedAt, seoRobots }`).join(",\n    ")}
   }

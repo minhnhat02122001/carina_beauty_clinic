@@ -48,6 +48,8 @@ export type DoctorSection = {
 
 export type DoctorDetail = {
   name: string;
+  /** Kept so the profile page can redirect a hidden doctor's old link instead of returning 404. */
+  hidden: boolean;
   title: string;
   subtitle: string | null;
   languages: string | null;
@@ -58,7 +60,9 @@ export type DoctorDetail = {
   medicalActivityImageUrls: string[];
 };
 
-const DOCTORS_QUERY = `*[_type == "doctor"] | order(order asc){
+// `hidden` is the Studio "Ẩn khỏi website" switch: a soft delete that keeps the document, because the
+// treatments' reviewedByDoctors references block unpublishing it.
+const DOCTORS_QUERY = `*[_type == "doctor" && hidden != true] | order(order asc){
   _id,
   name,
   "title": ${LOCALIZED_TITLE},
@@ -78,7 +82,8 @@ export async function getDoctors(locale: Locale): Promise<DoctorItem[]> {
       id: item._id,
       name: item.name,
       title: item.title,
-      imageUrl: urlFor(item.images[0]).width(590).url(),
+      // 800 rather than 590: with fewer than four doctors the homepage cards widen to fill the row.
+      imageUrl: urlFor(item.images[0]).width(800).url(),
       slug: item.slug ?? null,
     }));
 }
@@ -86,7 +91,7 @@ export async function getDoctors(locale: Locale): Promise<DoctorItem[]> {
 // Same `order asc` as DOCTORS_QUERY so the "Về Chúng Tôi" rows keep the homepage's
 // order, but kept separate: the homepage carousel shouldn't fetch full bios it
 // never renders.
-const DOCTOR_PROFILES_QUERY = `*[_type == "doctor"] | order(order asc){
+const DOCTOR_PROFILES_QUERY = `*[_type == "doctor" && hidden != true] | order(order asc){
   _id,
   name,
   "title": ${LOCALIZED_TITLE},
@@ -128,6 +133,7 @@ export async function getDoctorProfiles(locale: Locale): Promise<DoctorProfile[]
 
 const DOCTOR_BY_SLUG_QUERY = `*[_type == "doctor" && slug.current == $slug][0]{
   name,
+  "hidden": hidden == true,
   "title": ${LOCALIZED_TITLE},
   "subtitle": ${LOCALIZED_SUBTITLE},
   "languages": ${LOCALIZED_LANGUAGES},
@@ -141,6 +147,7 @@ const DOCTOR_BY_SLUG_QUERY = `*[_type == "doctor" && slug.current == $slug][0]{
 export async function getDoctorBySlug(slug: string, locale: Locale): Promise<DoctorDetail | null> {
   const item = await client.fetch<{
     name: string;
+    hidden: boolean;
     title: string;
     subtitle: string | null;
     languages: string | null;
@@ -155,6 +162,7 @@ export async function getDoctorBySlug(slug: string, locale: Locale): Promise<Doc
 
   return {
     name: item.name,
+    hidden: item.hidden,
     title: item.title,
     subtitle: item.subtitle,
     languages: item.languages,
